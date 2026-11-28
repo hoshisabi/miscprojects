@@ -93,7 +93,7 @@ def _narrative_window(args, from_turn, to_turn):
     is an error rather than silently ignored.
     """
     pretty = args.pretty
-    if args.tile or args.nation or args.region or args.events:
+    if args.tile or args.nation or args.region or args.events or args.alliances:
         _error({'error': '--format narrative only applies to the default query'}, pretty)
     if from_turn is None and to_turn is None:
         _error({'error': '--format narrative needs --from and/or --to'}, pretty)
@@ -139,6 +139,10 @@ def cmd_query(args):
         out = nation_dict(n, g.turn)
         out['wars_with'] = [o.name for o in g.nations
                             if o.idx != n.idx and n.at_war_with(o.idx)]
+        out['allied_with'] = [o.name for o in g.nations
+                              if o.idx != n.idx and n.allied_with(o.idx)]
+        active_bloc = g.alliance_tracker.active_alliance_for(n)
+        out['alliance'] = active_bloc.name if active_bloc else None
         # History arrays
         out['history'] = n.history
         # All armies
@@ -178,6 +182,17 @@ def cmd_query(args):
         _print({
             'turn':   g.turn,
             'events': [e.to_dict() for e in ev],
+        }, args.pretty)
+
+    elif args.alliances:
+        al = [
+            a for a in g.alliances
+            if (to_turn is None or a.formed_turn <= to_turn)
+            and (from_turn is None or a.dissolved_turn is None or a.dissolved_turn >= from_turn)
+        ]
+        _print({
+            'turn':      g.turn,
+            'alliances': [a.to_dict() for a in al],
         }, args.pretty)
 
     else:
@@ -298,15 +313,38 @@ def cmd_summary(args):
             if n.get('leader_name') else ''
         )
         ruled = f", ruled by {chronicle}" if chronicle else ''
+        bloc  = f", of {n['alliance']}" if n.get('alliance') else ''
         lines.append(f"  {i}. {n['name']} ({trait}) — {n['territory']} tiles, "
                      f"pop {approx_pop(n['population'])}, {n['battles_won']}W/{n['battles_lost']}L"
-                     f"{ruled}")
+                     f"{bloc}{ruled}")
     for n in dead:
         dt = n.get('death_turn')
         ab = n.get('absorbed_by')
         trait = n.get('trait') or '?'
         fate = f"absorbed by {ab} at t{dt}" if ab and dt else (f"eliminated at t{dt}" if dt else "eliminated")
         lines.append(f"  ✗ {n['name']} ({trait}) — {fate}")
+
+    # Named alliances (blocs)
+    alliances = out.get('alliances') or []
+    if alliances:
+        lines.append("")
+        lines.append("Alliances:")
+        for a in alliances:
+            members = ', '.join(a['members'])
+            if a['dissolved_turn'] is None:
+                status = f"formed t{a['formed_turn']}, active"
+            elif a.get('dissolved_reason') == 'betrayal' and a.get('breaker') and a.get('victim'):
+                status = (f"t{a['formed_turn']}–t{a['dissolved_turn']} "
+                          f"(shattered by {a['breaker']} vs {a['victim']})")
+            elif a.get('dissolved_reason') == 'absorbed' and a.get('breaker') and a.get('victim'):
+                status = (f"t{a['formed_turn']}–t{a['dissolved_turn']} "
+                          f"({a['breaker']} absorbed by {a['victim']})")
+            elif a.get('dissolved_reason') == 'elimination' and a.get('breaker'):
+                status = (f"t{a['formed_turn']}–t{a['dissolved_turn']} "
+                          f"({a['breaker']} fell)")
+            else:
+                status = f"t{a['formed_turn']}–t{a['dissolved_turn']} (dissolved)"
+            lines.append(f"  {a['name']} ({members}) — {status}")
 
     # Notable events — same predicate as `stream --notable`
     notable = [e for e in events if is_notable(e)]
@@ -370,7 +408,8 @@ def build_parser():
     sq.add_argument('--tile',    type=str, help='Tile coordinates x,y')
     sq.add_argument('--nation',  type=str, help='Nation name (prefix match)')
     sq.add_argument('--region',  type=str, help='Outer region ox,oy')
-    sq.add_argument('--events',  action='store_true', help='List all world events')
+    sq.add_argument('--events',    action='store_true', help='List all world events')
+    sq.add_argument('--alliances', action='store_true', help='List all named alliances formed and dissolved')
     sq.add_argument('--from', dest='from_turn', type=int, default=None, metavar='T',
                     help='With default query or --events: only include world events with turn >= T')
     sq.add_argument('--to', dest='to_turn', type=int, default=None, metavar='U',
