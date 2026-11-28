@@ -92,6 +92,10 @@
   // Resource dividend per turn (food/wood/metal) both allies receive, by tier
   "ALLIANCE_DIVIDEND": [0, 5, 5, 8, 10],
 
+  // Named alliances / blocs (Ticket G — naming only, no AI/combat rebalance)
+  "ALLIANCE_NAME_THRESHOLD": 40,   // turns a >=3-nation clique must hold every pair at tier >=2
+  "ALLIANCE_REVIVAL_CHANCE": 0.15, // chance a reformed clique recalls its old name with a prefix
+
   // ── Betrayal mechanics ───────────────────────────────────────────────────────
   "BETRAYAL_PLUNDER_RATE":    0.15, // fraction of ally's gold+metal stolen
   "BETRAYAL_REP_TURNS":       60,   // turns others are wary of allying a betrayer

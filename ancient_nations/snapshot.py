@@ -24,6 +24,7 @@ def nation_dict(n, turn=0):
         'capital':          cap.name if cap else None,
         'wars_with':        [],   # filled in game_summary
         'allied_with':      [],   # filled in game_summary
+        'alliance':         None, # active named bloc, filled in game_summary
         'battles_won':      n.history.get('battles_won', 0),
         'battles_lost':     n.history.get('battles_lost', 0),
         'trades_done':      n.history.get('trades_done', 0),
@@ -127,6 +128,8 @@ def game_summary(game, log_limit=50):
                              if o.idx != n.idx and n.at_war_with(o.idx)]
         nd['allied_with'] = [o.name for o in game.nations
                              if o.idx != n.idx and n.allied_with(o.idx)]
+        active_bloc       = game.alliance_tracker.active_alliance_for(n)
+        nd['alliance']    = active_bloc.name if active_bloc else None
         nations_out.append(nd)
 
     return {
@@ -134,6 +137,7 @@ def game_summary(game, log_limit=50):
         'seed':           game.world.seed,
         'map_size':       MAP_SIZE,
         'nations':        nations_out,
+        'alliances':      [a.to_dict() for a in game.alliances],
         'battles_total':  len(game.battles),
         'events_total':   len(game.events_history),
         'events':         [e.to_dict() for e in game.events_history],
@@ -153,6 +157,7 @@ def turn_summary(game):
     appear on dead nation rows; use alive=false as the reliable signal.
     """
     def _nation_row(n):
+        active_bloc = game.alliance_tracker.active_alliance_for(n)
         row = {
             'name':          n.name,
             'trait':         n.trait['name'] if n.trait else None,
@@ -162,6 +167,7 @@ def turn_summary(game):
             'armies':        n.total_armies() if n.alive else 0,
             'gold':          round(n.res[RES_GOLD], 1) if n.alive else 0,
             'alive':         n.alive,
+            'alliance':      active_bloc.name if active_bloc else None,
         }
         if not n.alive:
             row['death_turn']  = n.death_turn

@@ -162,6 +162,7 @@ class NationAI:
     def _declare_war(self, other, turn):
         # Warn allies that we're breaking a treaty
         if self.n.allied_with(other.idx):
+            self.game.alliance_tracker.record_betrayal(self.n, other)
             self.game.log(turn,
                 f"[ALLY] {self.n.name} BETRAYS alliance with {other.name}!",
                 self.n.idx)
@@ -264,6 +265,7 @@ class NationAI:
             self.n.res[r] = self.n.res.get(r, 0) + amount
             plunder[RESOURCE_NAMES[r]] = amount
 
+        self.game.alliance_tracker.record_betrayal(self.n, ally)
         self.n.break_alliance(ally.idx, betrayal=True)
         ally.break_alliance(self.n.idx, betrayal=False)
         self.n.declare_war(ally.idx, turn)
