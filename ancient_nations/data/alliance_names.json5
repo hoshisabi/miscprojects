@@ -1,0 +1,20 @@
+{
+  // Word bank for named multi-party alliances (ISSUES.md #13 / Ticket G).
+  // Fresh names render as "The <adjective> <noun>".
+  // Rare revivals prepend one prefix in order ("The New Iron Compact")
+  // and consume each prefix once per game so it never repeats.
+  "adjectives": [
+    "Iron", "Golden", "Silver", "Bronze", "River",
+    "Northern", "Southern", "Eastern", "Western", "Coastal",
+    "Highland", "Ancient", "Crimson", "Amber", "Ashen",
+    "Sovereign", "Verdant", "Marble", "Sunlit", "Silent",
+    "Oathbound", "Shattered"
+  ],
+  "nouns": [
+    "Compact", "League", "Accord", "Pact", "Union", "Circle",
+    "Alliance", "Council", "Concord", "Covenant", "Confederacy", "Entente"
+  ],
+  "revival_prefixes": [
+    "New", "Reborn", "Restored", "Second", "Renewed"
+  ]
+}

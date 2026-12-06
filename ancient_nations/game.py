@@ -13,6 +13,7 @@ from combat import resolve_battle
 from events import EventSystem
 from loader import load_json5
 from namegen import NationNameGenerator
+from alliance import AllianceTracker
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -66,6 +67,9 @@ class Game:
         self.events              = EventSystem(self)
         self.events_history      : list = []   # WorldEvent objects
         self.pending_recoveries  : list = []   # [(turn, cx, cy, r, type)]
+
+        # Named multi-party alliances (blocs)
+        self.alliance_tracker    = AllianceTracker(self)
 
         # Territory by nation name, sampled every TERRITORY_LOG_EVERY turns, so the
         # narrative renderer can say who led at an era boundary without replaying the
@@ -185,6 +189,9 @@ class Game:
         for n in self.nations:
             if not n.alive and n.rebellion_cooldown > 0:
                 n.rebellion_cooldown -= 1
+
+        # 6c. Named multi-party alliances (blocs)
+        self.alliance_tracker.tick(t)
 
         # 7. Snapshot for charts
         for n in self.nations:
@@ -672,6 +679,11 @@ class Game:
         return self.logs[-n:]
 
     # ── queries ───────────────────────────────────────────────────────────
+    @property
+    def alliances(self):
+        """Authoritative list of named multi-party alliances (active and dissolved)."""
+        return self.alliance_tracker.alliances
+
     def nation_at(self, x, y):
         t = self.world.t(x,y)
         if t.owner >= 0:

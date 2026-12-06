@@ -6,7 +6,7 @@ per line type so downstream tools don't break silently.
 
 Schema decisions (documented here so reviewers can push back):
   - Top-level keys: exactly {turn, nations, battles_this_turn, events_this_turn}
-  - Nation (alive): exactly {name, trait, trait_id, slot_revivals, territory, armies, gold, alive}
+  - Nation (alive): exactly {name, trait, trait_id, slot_revivals, territory, armies, gold, alive, alliance}
   - Nation (dead):  same + {death_turn, absorbed_by} — MISSING on alive rows, not null.
     Consumers must use nation.get('death_turn') or check alive first.
     Rationale: missing vs null is a meaningful distinction for schema-aware tools.
@@ -42,7 +42,7 @@ TOP_KEYS = frozenset({'turn', 'nations', 'battles_this_turn', 'events_this_turn'
 # Keys that must be present on every nation row (alive or dead).
 NATION_BASE_KEYS = frozenset({
     'name', 'trait', 'trait_id', 'slot_revivals',
-    'territory', 'armies', 'gold', 'alive',
+    'territory', 'armies', 'gold', 'alive', 'alliance',
 })
 
 # Additional keys that appear only on dead nation rows (not null — absent on alive rows).

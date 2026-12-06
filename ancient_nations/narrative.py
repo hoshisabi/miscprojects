@@ -371,6 +371,43 @@ def _describe_era_events(era_events: list) -> str:
     return '  '.join(sentences)
 
 
+def _describe_era_alliances(alliances: list, lo: int, hi: int) -> str:
+    """Turn named-alliance formations and dissolutions inside [lo, hi] into prose."""
+    if not alliances:
+        return ""
+
+    beats: list[tuple[int, int, str]] = []
+    for a in alliances:
+        ft = a.get('formed_turn')
+        if ft is not None and lo <= ft <= hi:
+            members = _list_names(a.get('members') or [])
+            if a.get('revived_from') is not None:
+                text = f"{members} revived the old standard as {a['name']} in turn {ft}."
+            else:
+                text = f"{members} bound themselves into {a['name']} in turn {ft}."
+            beats.append((ft, 0, text))
+
+        dt = a.get('dissolved_turn')
+        if dt is not None and lo <= dt <= hi:
+            reason  = a.get('dissolved_reason')
+            breaker = a.get('breaker')
+            victim  = a.get('victim')
+            if reason == 'betrayal' and breaker and victim:
+                text = f"{breaker} shattered {a['name']} in turn {dt}, turning on {victim}."
+            elif reason == 'war' and breaker and victim:
+                text = f"{a['name']} broke apart in turn {dt} when war erupted between {breaker} and {victim}."
+            elif reason == 'absorbed' and breaker and victim:
+                text = f"{a['name']} dissolved in turn {dt} after {breaker} was absorbed into {victim}."
+            elif reason == 'elimination' and breaker:
+                text = f"{a['name']} dissolved in turn {dt} with the fall of {breaker}."
+            else:
+                text = f"{a['name']} dissolved in turn {dt}."
+            beats.append((dt, 1, text))
+
+    beats.sort(key=lambda item: (item[0], item[1]))
+    return '  '.join(text for _, _, text in beats)
+
+
 def _era_paragraph(era_idx: int, lo: int, hi: int,
                    state: dict, battles: list, events: list,
                    used_names: dict | None = None,
@@ -432,6 +469,11 @@ def _era_paragraph(era_idx: int, lo: int, hi: int,
     if evt_prose:
         body_parts.append(evt_prose)
 
+    # Named alliances formed or dissolved in this span
+    ally_prose = _describe_era_alliances(state.get('alliances') or [], lo, hi)
+    if ally_prose:
+        body_parts.append(ally_prose)
+
     # Deaths
     for name_, turn, absorber in sorted(deaths, key=lambda x: x[1]):
         if absorber:
@@ -483,6 +525,7 @@ def _closing(state: dict, battles: list) -> str:
             f"  {_ordinal(rank)}: {n['name']}"
             f" — {n['territory']} tiles, "
             f"population {approx_pop(n['population'])}"
+            + (f", of {n['alliance']}" if n.get('alliance') else "")
             + (f", at war with {_list_names(n['wars_with'])}" if n['wars_with'] else "")
             + "."
         )
@@ -523,6 +566,26 @@ def _closing(state: dict, battles: list) -> str:
             f"{most_terr['name']} held the most territory at game end: "
             f"{most_terr['territory']} tiles."
         )
+
+    alliances = state.get('alliances') or []
+    if alliances:
+        def _bloc_dur(a):
+            end = a['dissolved_turn'] if a.get('dissolved_turn') is not None else state['turn']
+            return max(0, end - a['formed_turn'])
+
+        longest = max(alliances, key=_bloc_dur)
+        dur = _bloc_dur(longest)
+        unit = 'turn' if dur == 1 else 'turns'
+        members = _list_names(longest.get('members') or [])
+        if longest.get('dissolved_turn') is None:
+            records.append(
+                f"{longest['name']} ({members}) endured {dur} {unit} through game end."
+            )
+        else:
+            records.append(
+                f"{longest['name']} ({members}) endured {dur} {unit} "
+                f"(turns {longest['formed_turn']}–{longest['dissolved_turn']})."
+            )
 
     if records:
         lines.append("\nRecords:")
