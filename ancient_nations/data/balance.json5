@@ -74,7 +74,7 @@
   // ── Diplomacy ────────────────────────────────────────────────────────────────
   "PEACE_MIN_TURNS":      8,
   "WAR_COOLDOWN":         8,
-  "ALLIANCE_MAX":         1,   // max simultaneous alliances per nation
+  "ALLIANCE_MAX":         2,   // max simultaneous alliances per nation (was 1; raised 2026-12-06 so named blocs can form)
   "ALLIANCE_COOLDOWN":    20,  // turns before re-allying after mutual break
   "ALLIANCE_BETRAYAL_CD": 40,  // longer cooldown after betrayal
 

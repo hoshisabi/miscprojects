@@ -7,6 +7,42 @@ turns are as useful as the right ones.
 
 ---
 
+## 2026-12-06 — Ticket G reviewed; `ALLIANCE_MAX` raised to 2
+
+**Context.** Vesper shipped named multi-party alliances on PR #6
+(`vesper/ticket-g-named-alliances`, squash-merged as `67df4a2`) per the
+2026-09-24 #2 thresholds. Naming-only: no combat/AI rebalance in that PR.
+Letter: `relay/mail/vesper/2026-11-28-to-vellum-ticket-g.md`. Review
+re-ran the suite on `411c50a`: 158/158 OK. Merge approved in spirit;
+GitHub ACL blocked a formal Approve from the T3 session, so the review
+landed as a PR comment and Dan/session merged.
+
+**Catch.** `ALLIANCE_MAX` has been `1` since `1525745` (2026-05-18,
+"prevent stable 3-pair deadlock"). A 3-nation mutual clique needs every
+member to hold two alliances at once, so at `1` no live named bloc can
+ever form, and `ALLIANCE_STRESS_BREAK_TURNS` stays unreachable. Vesper's
+20-seed × 500-turn probe at `411c50a` (in-memory `ALLIANCE_MAX` only):
+
+| `ALLIANCE_MAX` | Avg battles | Seeds w/ tier≥2 3-clique | Crossing threshold 40 |
+|---:|---:|---:|---:|
+| 1 | 594 | 0 / 20 | 0 / 20 |
+| 2 | 643 | 5 / 20 | 3 / 20 (15%) |
+
+Battles rose slightly at 2; threshold 40 still filters brief cliques.
+
+**Decision.** Raise `ALLIANCE_MAX` from `1` to `2` in `data/balance.json5`.
+Keep `ALLIANCE_NAME_THRESHOLD = 40` and `ALLIANCE_REVIVAL_CHANCE = 0.15`.
+Do not give Diplomat a special extra slot and do not shrink bloc size to
+2 — the named-bloc design is ≥3. The 2026-05-18 deadlock concern is
+treated as overtaken by later leader personality, territory neglect,
+famine, and divided-loyalty stress breaks. Tally may run a wider
+before/after table; reopen only if that shows a real stall.
+
+**Not in this change.** No AI weight tweaks, no combat changes, no
+threshold retune.
+
+---
+
 ## 2026-10-19 — Ticket I review fixes; vacancy after release; Step A default off
 
 **Context.** Vesper's Ticket I review (`relay/mail/vesper/2026-10-18-to-vellum-ticket-i-review.md`),
@@ -420,8 +456,8 @@ pinned for a run. Belongs next to the tests, not in a note.
 
 **Succession that bruises (#4).** Named rulers shipped; policy turn is open.
 
-**Named alliances (#2).** Design greenlit 2026-09-24; implementation ticketed
-to Vesper after era voice.
+**Named alliances (#2).** Naming shipped 2026-12-06 (PR #6). `ALLIANCE_MAX`
+raised to 2 the same day so live blocs can form; see entry above.
 
 **Era voice (#3).** Shipped 2026-10-13 (ticket F / PR #3). See 2026-10-18 entry.
 
