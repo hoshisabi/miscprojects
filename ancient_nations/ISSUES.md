@@ -277,8 +277,11 @@ Once the server architecture (issue 12) exists:
 ---
 
 ### 13. Named alliances
+**Fixed (2026-12):** Ticket G naming shipped in PR #6 (`alliance.py`, word bank, threshold 40,
+snapshot/CLI/narrative). Live blocs also need `ALLIANCE_MAX >= 2` (raised 2026-12-06; see
+`DECISIONS.md`) — at 1, a ≥3 clique cannot form.
 
-Currently alliances are pairwise relationships — the game knows A is allied with B and B is allied
+Previously alliances were pairwise relationships — the game knows A is allied with B and B is allied
 with C, but has no concept of "A, B, and C form a bloc." From the observer's perspective this makes
 diplomatic narrative feel thin: you can infer the blocs yourself but they don't have identity.
 
