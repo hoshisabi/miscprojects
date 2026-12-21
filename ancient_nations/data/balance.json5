@@ -112,7 +112,7 @@
   // ── Peaceful Union / Annexation ──────────────────────────────────────────────
   // Two very long-allied nations may vote to merge.  The larger absorbs the smaller.
   "UNION_VOTE_MIN_AGE":    90,   // alliance must be this many turns old to trigger
-  "UNION_VOTE_CHANCE":     0.02, // per-turn probability of calling the vote (when eligible)
+  "UNION_VOTE_CHANCE":     0.01, // per-turn probability of calling the vote (when eligible)
   "UNION_SUCCESS_CHANCE":  0.40, // probability the vote passes
   "UNION_FAIL_BAD_CHANCE": 0.20, // probability the vote fails badly (war!)
   // Rebellion cooldown for the absorbed nation (longer than surrender — it was willing)
