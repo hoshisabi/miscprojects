@@ -274,13 +274,14 @@ class Nation:
             self.war_cooldown[k] = max(0, self.war_cooldown[k]-1)
         for k in list(self.alliance_cd):
             self.alliance_cd[k] = max(0, self.alliance_cd[k]-1)
-        # Age active alliances; cap at max tier age so dict stays clean
+        # Age active alliances. Cap one past whichever threshold is higher, the
+        # last tier or the union vote age, so the vote stays reachable.
         age_inc = max(1, int(self.trait_val('alliance_age_mul', 1.0)))
         for idx, status in list(self.diplomacy.items()):
             if status == DiplomaticStatus.ALLIANCE:
                 self.alliance_age[idx] = min(
                     self.alliance_age.get(idx, 0) + age_inc,
-                    ALLIANCE_TIER_AGES[-1] + 1)
+                    max(ALLIANCE_TIER_AGES[-1], UNION_VOTE_MIN_AGE) + 1)
             elif self.at_war_with(idx):
                 # Partner declared war — alliance collapses without betrayal bonus
                 self.alliance_age.pop(idx, None)

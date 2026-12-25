@@ -282,6 +282,9 @@ class NationAI:
         (to avoid processing the same pair twice)."""
         if ally_age < UNION_VOTE_MIN_AGE:
             return
+        # No vote between the last two nations: a union there ends the game.
+        if sum(n.alive for n in self.game.nations) <= 2:
+            return
         # Only the larger nation calls the vote
         if len(self.n.tiles) < len(ally.tiles):
             return
