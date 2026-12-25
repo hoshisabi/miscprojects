@@ -468,6 +468,7 @@ class NationAI:
             if t.owner < 0: continue                         # skip neutral
             if t.owner == self.n.idx: continue               # skip own tiles
             if not self.n.at_war_with(t.owner): continue    # skip non-enemies
+            if (t.x, t.y) == (cx, cy): continue              # already standing here
 
             score = 0
             d = t.deposits
@@ -629,6 +630,9 @@ class NationAI:
             army.x, army.y = nx, ny
             target_t.armies.append(army)
             target_t.army = army
+            # An undefended tile of a nation we're at war with is taken
+            if target_t.owner >= 0 and self.n.at_war_with(target_t.owner):
+                self._conquer_tile(target_t, army, turn)
 
     def _conquer_tile(self, tile, army, turn):
         prev_owner = tile.owner
