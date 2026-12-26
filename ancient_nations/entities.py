@@ -135,7 +135,7 @@ class Battle:
         self.x           = ax
         self.y           = ay
         self.atk_nation  = atk_nation
-        self.def_nation  = def_nation   # -1 if neutral
+        self.def_nation  = def_nation   # -1 for raiders or an empty neutral tile
         self.atk_army    = atk_army     # Army obj snapshot
         self.def_army    = def_army
         self.winner      = winner       # nation_idx or -1
@@ -143,12 +143,25 @@ class Battle:
         self.def_losses  = def_losses
         self.notes       = notes
 
-    def summary(self, nation_names):
+    def labels(self, nation_names):
+        """(attacker, defender, winner) display names.
+
+        An army with nation -1 is a frontier raider. A defender of -1 with no
+        army is an empty neutral tile.
+        """
         an = (nation_names[self.atk_nation] if self.atk_nation >= 0
               else 'Frontier raiders')
-        dn = (nation_names[self.def_nation] if self.def_nation >= 0
-              else 'Neutral')
-        wn = (nation_names[self.winner] if self.winner >= 0
-              else 'Frontier raiders')
+        if self.def_nation >= 0:
+            dn = nation_names[self.def_nation]
+        else:
+            dn = 'Frontier raiders' if self.def_army is not None else 'Neutral'
+        if self.winner >= 0:
+            wn = nation_names[self.winner]
+        else:
+            wn = an if self.atk_nation < 0 else dn
+        return an, dn, wn
+
+    def summary(self, nation_names):
+        an, dn, wn = self.labels(nation_names)
         return (f"T{self.turn:4d} | {an:12s} → {dn:12s} | "
                 f"Winner:{wn:12s} | Losses: {self.atk_losses}/{self.def_losses}")

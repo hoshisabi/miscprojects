@@ -711,7 +711,8 @@ class Game:
             ]
         if t.armies:
             for a in t.armies:
+                who = self.nations[a.nation].name if a.nation >= 0 else 'Frontier raiders'
                 lines.append(
                     f"  Army L{a.level} hp={a.health}/{a.max_health} "
-                    f"[{self.nations[a.nation].name}]")
+                    f"[{who}]")
         return lines
