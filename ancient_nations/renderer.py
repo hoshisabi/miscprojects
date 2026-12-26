@@ -448,17 +448,17 @@ class Renderer:
 
         visible  = self.H - 7
         battles  = self.game.battles[-visible:]
+        names    = [n.name for n in self.game.nations]
         for b in reversed(battles):
-            an   = self.game.nations[b.atk_nation]
-            dn   = self.game.nations[b.def_nation] if b.def_nation>=0 else None
-            wn   = self.game.nations[b.winner] if b.winner>=0 else None
-            acol = an.color
-            dcol = dn.color if dn else '\033[37m'
-            wcol = wn.color if wn else '\033[37m'
-            dn_s = dn.name if dn else 'Neutral'
-            wn_s = wn.name if wn else 'Neutral'
+            acol, dcol, wcol = (
+                self.game.nations[i].color if i >= 0 else '\033[37m'
+                for i in (b.atk_nation, b.def_nation, b.winner))
+            # 'Frontier raiders' is wider than the 12-character columns
+            an_s, dn_s, wn_s = (
+                'Raiders' if s == 'Frontier raiders' else s
+                for s in b.labels(names))
             line = (f'  T{b.turn:>5d}  '
-                    f'{acol}{an.name:12s}{RESET}  '
+                    f'{acol}{an_s:12s}{RESET}  '
                     f'{dcol}{dn_s:12s}{RESET}  '
                     f'{wcol}{wn_s:12s}{RESET}  '
                     f'{b.atk_losses:4d}/{b.def_losses:<4d}   '

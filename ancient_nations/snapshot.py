@@ -59,13 +59,6 @@ def town_dict(t):
     }
 
 
-def _nation_label(idx, nation_names, *, negative='Neutral'):
-    """Map nation index to a display name. idx < 0 is never nation_names[-1]."""
-    if idx < 0:
-        return negative
-    return nation_names[idx]
-
-
 def army_dict(a, nation_names):
     if a.nation < 0 or getattr(a, 'frontier_raider', False):
         nname = 'Frontier raiders'
@@ -103,15 +96,13 @@ def tile_dict(t, game):
 
 
 def battle_dict(b, nation_names):
+    attacker, defender, winner = b.labels(nation_names)
     return {
         'turn':       b.turn,
         'location':   [b.x, b.y],
-        'attacker':   _nation_label(
-            b.atk_nation, nation_names, negative='Frontier raiders'),
-        'defender':   _nation_label(
-            b.def_nation, nation_names, negative='Neutral'),
-        'winner':     _nation_label(
-            b.winner, nation_names, negative='Frontier raiders'),
+        'attacker':   attacker,
+        'defender':   defender,
+        'winner':     winner,
         'atk_losses': b.atk_losses,
         'def_losses': b.def_losses,
         'notes':      b.notes,
